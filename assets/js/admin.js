@@ -23,6 +23,7 @@ jQuery(document).ready(function ($) {
       type: "POST",
       data: {
         action: "bulk_validate_phone_numbers",
+        nonce: window.wcPhoneValidator ? wcPhoneValidator.nonce : "",
       },
       success: function (response) {
         $results.html(response);

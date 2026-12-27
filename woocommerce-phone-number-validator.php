@@ -5,7 +5,7 @@
  * WC tested up to: 11.2.2
  * Plugin URI:              https://github.com/Open-WP-Club/WooCommerce-Phone-Number-Validator
  * Description:             Adds country-specific phone number validation to WooCommerce checkout
- * Version:                 1.1.1
+ * Version:                 1.2.0
  * Author:                  Open WP Club
  * Author URI:              https://openwpclub.com
  * License:                 GPL-2.0 License
@@ -32,6 +32,8 @@ class WC_Phone_Validator
     add_action('woocommerce_settings_tabs_phone_validator', array($this, 'settings_tab'));
     add_action('woocommerce_update_options_phone_validator', array($this, 'update_settings'));
     add_action('woocommerce_checkout_process', array($this, 'validate_phone_number'));
+    // The block checkout does not run woocommerce_checkout_process.
+    add_action('woocommerce_store_api_checkout_update_order_from_request', array($this, 'validate_block_checkout'), 10, 2);
     add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_scripts'));
     add_action('wp_ajax_bulk_validate_phone_numbers', array($this, 'bulk_validate_phone_numbers'));
   }
@@ -100,36 +102,81 @@ class WC_Phone_Validator
 
   public function validate_phone_number()
   {
-    $test_mode = get_option('wc_phone_validator_test_mode', 'no');
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce before woocommerce_checkout_process.
+    $billing_phone = isset($_POST['billing_phone']) ? sanitize_text_field(wp_unslash($_POST['billing_phone'])) : '';
+    $billing_country = isset($_POST['billing_country']) ? sanitize_text_field(wp_unslash($_POST['billing_country'])) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 
-    if ($test_mode === 'yes' && !current_user_can('manage_woocommerce')) {
-      return; // Skip validation for non-admin users when in test mode
+    $error = $this->phone_error($billing_phone, $billing_country);
+    if ($error !== '') {
+      wc_add_notice($error, 'error');
+    }
+  }
+
+  /**
+   * Validate the billing phone of a block checkout.
+   *
+   * @param WC_Order $order Order being placed
+   */
+  public function validate_block_checkout($order, $request = null)
+  {
+    $error = $this->phone_error($order->get_billing_phone(), $order->get_billing_country());
+    if ($error !== '' && class_exists('\\Automattic\\WooCommerce\\StoreApi\\Exceptions\\RouteException')) {
+      throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('wc_phone_validator_invalid_phone', esc_html($error), 400);
+    }
+  }
+
+  /**
+   * The checkout error for a billing phone, or '' when it is acceptable.
+   */
+  private function phone_error($phone, $country)
+  {
+    if (get_option('wc_phone_validator_test_mode', 'no') === 'yes' && !current_user_can('manage_woocommerce')) {
+      return ''; // Skip validation for non-admin users when in test mode
+    }
+    // An empty phone is the required-field check's business, not ours.
+    if (trim((string) $phone) === '' || $country === '') {
+      return '';
     }
 
-    $billing_phone = $_POST['billing_phone'];
-    $billing_country = $_POST['billing_country'];
-
-    $valid_countries = get_option('wc_phone_validator_countries', array());
-    $custom_regex = get_option('wc_phone_validator_custom_regex', '');
-
-    if (in_array('WORLDWIDE', $valid_countries) || in_array($billing_country, $valid_countries)) {
-      $valid = $this->is_valid_phone_number($billing_phone, $billing_country, $custom_regex);
-
-      if (!$valid) {
-        $country_name = WC()->countries->countries[$billing_country];
-        wc_add_notice(sprintf(__('Please enter a valid phone number for %s.', 'woocommerce'), $country_name), 'error');
-      }
+    $valid_countries = (array) get_option('wc_phone_validator_countries', array());
+    if (!in_array('WORLDWIDE', $valid_countries, true) && !in_array($country, $valid_countries, true)) {
+      return '';
     }
+    if ($this->is_valid_phone_number($phone, $country, get_option('wc_phone_validator_custom_regex', ''))) {
+      return '';
+    }
+
+    $countries = WC()->countries->get_countries();
+    /* translators: %s: country name */
+    return sprintf(__('Please enter a valid phone number for %s.', 'woocommerce'), $countries[$country] ?? $country);
+  }
+
+  /**
+   * Remove what people type between digits: spaces, dashes, dots and
+   * brackets, and turn a leading 00 into +.
+   */
+  private static function normalize_phone($phone)
+  {
+    $phone = preg_replace('/[\s\-\.\(\)\/]+/u', '', (string) $phone);
+    return preg_replace('/^00/', '+', $phone);
   }
 
   private function is_valid_phone_number($phone, $country, $custom_regex)
   {
+    $phone = self::normalize_phone($phone);
+
     if (!empty($custom_regex)) {
-      return preg_match($custom_regex, $phone);
+      // An invalid custom pattern must not block every checkout.
+      // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+      $result = @preg_match($custom_regex, $phone);
+      if ($result !== false) {
+        return $result === 1;
+      }
     }
 
     $pattern = $this->countries->get_country_pattern($country);
-    return $pattern ? preg_match($pattern, $phone) : true;
+    return $pattern ? preg_match($pattern, $phone) === 1 : true;
   }
 
   public function enqueue_admin_scripts($hook)
@@ -137,7 +184,8 @@ class WC_Phone_Validator
     if ('woocommerce_page_wc-settings' !== $hook) {
       return;
     }
-    wp_enqueue_script('wc-phone-validator-admin', plugins_url('assets/js/admin.js', __FILE__), array('jquery'), '1.3', true);
+    wp_enqueue_script('wc-phone-validator-admin', plugins_url('assets/js/admin.js', __FILE__), array('jquery'), '1.4', true);
+    wp_localize_script('wc-phone-validator-admin', 'wcPhoneValidator', array('nonce' => wp_create_nonce('wc_phone_validator_bulk')));
     wp_enqueue_style('wc-phone-validator-admin-style', plugins_url('assets/css/admin-style.css', __FILE__), array(), '1.1');
   }
 
@@ -155,7 +203,13 @@ class WC_Phone_Validator
 
   public function bulk_validate_phone_numbers()
   {
-    $users = get_users();
+    // The report lists every user's email and phone: shop managers only.
+    check_ajax_referer('wc_phone_validator_bulk', 'nonce');
+    if (!current_user_can('manage_woocommerce')) {
+      wp_die('', '', array('response' => 403));
+    }
+
+    $users = get_users(array('fields' => array('ID', 'user_login', 'user_email')));
     $results = array(
       'valid' => 0,
       'invalid' => 0,
@@ -191,14 +245,15 @@ class WC_Phone_Validator
     }
 
     $output = sprintf(
-      __('Validation complete. Valid numbers: %d, Invalid numbers: %d, Missing numbers: %d', 'woocommerce'),
+      /* translators: 1: valid numbers, 2: invalid numbers, 3: missing numbers */
+      __('Validation complete. Valid numbers: %1$d, Invalid numbers: %2$d, Missing numbers: %3$d', 'woocommerce'),
       $results['valid'],
       $results['invalid'],
       $results['missing']
     );
 
     if (!empty($results['invalid_users'])) {
-      $output .= '<h3>' . __('Users with Invalid or Missing Phone Numbers:', 'woocommerce') . '</h3>';
+      $output .= '<h3>' . esc_html__('Users with Invalid or Missing Phone Numbers:', 'woocommerce') . '</h3>';
       $output .= '<table class="wp-list-table widefat fixed striped">';
       $output .= '<thead><tr><th>User ID</th><th>Username</th><th>Email</th><th>Phone</th><th>Country</th><th>Issue</th></tr></thead><tbody>';
       foreach ($results['invalid_users'] as $invalid) {
@@ -215,6 +270,7 @@ class WC_Phone_Validator
       $output .= '</tbody></table>';
     }
 
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value in the table is escaped above.
     echo $output;
     wp_die();
   }
