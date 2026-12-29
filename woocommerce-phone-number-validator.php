@@ -14,6 +14,7 @@
  * Requires PHP:            8.2
  * Tested up to:            7.1.4
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:             woocommerce-phone-number-validator
  */
 
 if (!defined('ABSPATH')) {
@@ -41,7 +42,7 @@ class WC_Phone_Validator
 
   public function add_settings_tab($settings_tabs)
   {
-    $settings_tabs['phone_validator'] = __('Phone Validator', 'woocommerce');
+    $settings_tabs['phone_validator'] = __('Phone Validator', 'woocommerce-phone-number-validator');
     return $settings_tabs;
   }
 
@@ -62,29 +63,29 @@ class WC_Phone_Validator
   {
     return array(
       'section_title' => array(
-        'name'     => __('Phone Number Validator Settings', 'woocommerce'),
+        'name'     => __('Phone Number Validator Settings', 'woocommerce-phone-number-validator'),
         'type'     => 'title',
         'desc'     => '',
         'id'       => 'wc_phone_validator_section_title'
       ),
       'countries' => array(
-        'name'     => __('Countries to Validate', 'woocommerce'),
+        'name'     => __('Countries to Validate', 'woocommerce-phone-number-validator'),
         'type'     => 'multiselect',
         'options'  => $this->get_country_options(),
-        'desc'     => __('Select countries for phone number validation. Choose "Worldwide" to validate all countries.', 'woocommerce'),
+        'desc'     => __('Select countries for phone number validation. Choose "Worldwide" to validate all countries.', 'woocommerce-phone-number-validator'),
         'id'       => 'wc_phone_validator_countries',
         'class'    => 'wc-enhanced-select',
       ),
       'custom_regex' => array(
-        'name'     => __('Custom Regex', 'woocommerce'),
+        'name'     => __('Custom Regex', 'woocommerce-phone-number-validator'),
         'type'     => 'text',
-        'desc'     => __('Enter a custom regex pattern to use for validation (optional)', 'woocommerce'),
+        'desc'     => __('Enter a custom regex pattern to use for validation (optional)', 'woocommerce-phone-number-validator'),
         'id'       => 'wc_phone_validator_custom_regex'
       ),
       'test_mode' => array(
-        'name'     => __('Test Mode', 'woocommerce'),
+        'name'     => __('Test Mode', 'woocommerce-phone-number-validator'),
         'type'     => 'checkbox',
-        'desc'     => __('Enable test mode. When active, phone validation will only be applied to admin and shop manager user roles.', 'woocommerce'),
+        'desc'     => __('Enable test mode. When active, phone validation will only be applied to admin and shop manager user roles.', 'woocommerce-phone-number-validator'),
         'id'       => 'wc_phone_validator_test_mode'
       ),
       'section_end' => array(
@@ -105,7 +106,7 @@ class WC_Phone_Validator
   private function get_country_options()
   {
     $countries = WC()->countries->get_countries();
-    $options = array('WORLDWIDE' => __('Worldwide (All Countries)', 'woocommerce'));
+    $options = array('WORLDWIDE' => __('Worldwide (All Countries)', 'woocommerce-phone-number-validator'));
     return array_merge($options, $countries);
   }
 
@@ -158,7 +159,7 @@ class WC_Phone_Validator
 
     $countries = WC()->countries->get_countries();
     /* translators: %s: country name */
-    return sprintf(__('Please enter a valid phone number for %s.', 'woocommerce'), $countries[$country] ?? $country);
+    return sprintf(__('Please enter a valid phone number for %s.', 'woocommerce-phone-number-validator'), $countries[$country] ?? $country);
   }
 
   /**
@@ -201,10 +202,10 @@ class WC_Phone_Validator
   private function output_bulk_validation_section()
   {
 ?>
-    <h2><?php echo esc_html(__('Bulk Phone Number Validation', 'woocommerce')); ?></h2>
-    <p><?php echo esc_html(__('Click the button below to validate all user phone numbers.', 'woocommerce')); ?></p>
+    <h2><?php echo esc_html(__('Bulk Phone Number Validation', 'woocommerce-phone-number-validator')); ?></h2>
+    <p><?php echo esc_html(__('Click the button below to validate all user phone numbers.', 'woocommerce-phone-number-validator')); ?></p>
     <button id="bulk-validate-button" class="button button-secondary">
-      <?php echo esc_html(__('Start Bulk Validation', 'woocommerce')); ?>
+      <?php echo esc_html(__('Start Bulk Validation', 'woocommerce-phone-number-validator')); ?>
     </button>
     <div id="bulk-validation-results"></div>
 <?php
@@ -255,14 +256,14 @@ class WC_Phone_Validator
 
     $output = sprintf(
       /* translators: 1: valid numbers, 2: invalid numbers, 3: missing numbers */
-      __('Validation complete. Valid numbers: %1$d, Invalid numbers: %2$d, Missing numbers: %3$d', 'woocommerce'),
+      __('Validation complete. Valid numbers: %1$d, Invalid numbers: %2$d, Missing numbers: %3$d', 'woocommerce-phone-number-validator'),
       $results['valid'],
       $results['invalid'],
       $results['missing']
     );
 
     if (!empty($results['invalid_users'])) {
-      $output .= '<h3>' . esc_html__('Users with Invalid or Missing Phone Numbers:', 'woocommerce') . '</h3>';
+      $output .= '<h3>' . esc_html__('Users with Invalid or Missing Phone Numbers:', 'woocommerce-phone-number-validator') . '</h3>';
       $output .= '<table class="wp-list-table widefat fixed striped">';
       $output .= '<thead><tr><th>User ID</th><th>Username</th><th>Email</th><th>Phone</th><th>Country</th><th>Issue</th></tr></thead><tbody>';
       foreach ($results['invalid_users'] as $invalid) {
