@@ -5,7 +5,7 @@
  * WC tested up to: 11.2.2
  * Plugin URI:              https://github.com/Open-WP-Club/WooCommerce-Phone-Number-Validator
  * Description:             Adds country-specific phone number validation to WooCommerce checkout
- * Version:                 1.2.0
+ * Version:                 1.3.0
  * Author:                  Open WP Club
  * Author URI:              https://openwpclub.com
  * License:                 GPL-2.0 License
