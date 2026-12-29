@@ -88,6 +88,14 @@ class WC_Phone_Validator
         'id'       => 'wc_phone_validator_test_mode'
       ),
       'section_end' => array(
+        'title'    => __( 'Uninstall', 'woocommerce-phone-number-validator' ),
+        'desc'     => __( 'Keep data when the plugin is deleted', 'woocommerce-phone-number-validator' ),
+        'desc_tip' => __( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'woocommerce-phone-number-validator' ),
+        'id'       => 'wc_phone_validator_keep_data',
+        'type'     => 'checkbox',
+        'default'  => 'no',
+ ),
+ array(
         'type' => 'sectionend',
         'id' => 'wc_phone_validator_section_end'
       )
