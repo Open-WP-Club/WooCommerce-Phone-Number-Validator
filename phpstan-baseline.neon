@@ -1,0 +1,49 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to method get_billing_country\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Call to method get_billing_phone\(\) on an unknown class WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Function WC not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Function wc_add_notice not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Function woocommerce_admin_fields not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Function woocommerce_update_options not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Instantiated class WC_Phone_Validator_Countries not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
+
+		-
+			message: '#^Parameter \$order of method WC_Phone_Validator\:\:validate_block_checkout\(\) has invalid type WC_Order\.$#'
+			identifier: class.notFound
+			count: 1
+			path: woocommerce-phone-number-validator.php
