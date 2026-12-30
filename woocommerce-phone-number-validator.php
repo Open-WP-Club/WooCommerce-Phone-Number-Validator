@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
+define( 'WOOCOMMERCE_PHONE_NUMBER_VALIDATOR_VERSION', '1.3.0' );
+
 require_once plugin_dir_path( __FILE__ ) . 'countries.php';
 
 class WC_Phone_Validator {
@@ -182,9 +184,9 @@ class WC_Phone_Validator {
 		if ( 'woocommerce_page_wc-settings' !== $hook ) {
 			return;
 		}
-		wp_enqueue_script( 'wc-phone-validator-admin', plugins_url( 'assets/js/admin.js', __FILE__ ), array( 'jquery' ), '1.4', true );
+		wp_enqueue_script( 'wc-phone-validator-admin', plugins_url( 'assets/js/admin.js', __FILE__ ), array( 'jquery' ), WOOCOMMERCE_PHONE_NUMBER_VALIDATOR_VERSION, true );
 		wp_localize_script( 'wc-phone-validator-admin', 'wcPhoneValidator', array( 'nonce' => wp_create_nonce( 'wc_phone_validator_bulk' ) ) );
-		wp_enqueue_style( 'wc-phone-validator-admin-style', plugins_url( 'assets/css/admin-style.css', __FILE__ ), array(), '1.1' );
+		wp_enqueue_style( 'wc-phone-validator-admin-style', plugins_url( 'assets/css/admin-style.css', __FILE__ ), array(), WOOCOMMERCE_PHONE_NUMBER_VALIDATOR_VERSION );
 	}
 
 	private function output_bulk_validation_section() {
