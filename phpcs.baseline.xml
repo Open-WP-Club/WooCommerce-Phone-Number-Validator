@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpcs-baseline version="3.13.6">
+<violation file="uninstall.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound" signature="7220a523a0d2fd04ed45e2df9733256a13896c31"/>
+<violation file="uninstall.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound" signature="f4c8a3dcfa5bee9973faca5ddb8cb5bb75b7a509"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed" signature="247c654ec77e55f39de36fe34b41669325e9bd13"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="Universal.Files.SeparateFunctionsFromOO.Mixed" signature="e8858c56cda9928f5fd5a7dbec9f5bb49b01f49b"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.Files.FileName.InvalidClassFileName" signature="9166a7b7093b6ef318e436c6b16866e360ab4381"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound" signature="e0829b984ddc3499e1d0699843a01ff5de131833"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound" signature="e8858c56cda9928f5fd5a7dbec9f5bb49b01f49b"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="6a19091392b939feddcd46c8295c4af3d4c8399b"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="8163ddabd67918b7a610ff524b0ce92cb2f815c3"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="d4e96e1fc1c4011f2ec37fb70fc0dfefdf7172eb"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="f12afdf480d87dc1c02dc577a6b26e678940f612"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="fb404a498ae356283df22034815cd7466f8ab8a1"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.WP.Capabilities.Unknown" signature="161d28788a9c834626966436c503b99b0396a75d"/>
+<violation file="woocommerce-phone-number-validator.php" sniff="WordPress.WP.Capabilities.Unknown" signature="2db75a6d8c9c3ba9f852ea5a88c82c6bcf08d542"/>
+</phpcs-baseline>
+
